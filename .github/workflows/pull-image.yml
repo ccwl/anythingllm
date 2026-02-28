@@ -1,0 +1,28 @@
+name: Docker Image Downloader
+
+on:
+  workflow_dispatch: # 允许你手动点击按钮触发
+
+jobs:
+  download-image:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check space
+        run: df -h
+
+      - name: Pull Docker Image
+        run: |
+          docker pull mintplexlabs/anythingllm:latest
+
+      - name: Save Docker Image to Tar
+        run: |
+          docker save mintplexlabs/anythingllm:latest -o anythingllm.tar
+          # 压缩一下，下载更快
+          gzip anythingllm.tar
+
+      - name: Upload Image Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: anythingllm-offline-package
+          path: anythingllm.tar.gz
+          retention-days: 1 # 下载完就删，节省空间
